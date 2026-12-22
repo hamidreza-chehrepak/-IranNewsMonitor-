@@ -1,0 +1,1 @@
+﻿import requests; urls = ["https://www.irna.ir/rss","https://www.irna.ir/fa/rss","https://www.irna.ir/rss/tp/1"]; exec("for url in urls:\n try:\n  r=requests.get(url,timeout=20,headers={\"User-Agent\":\"Mozilla/5.0\"}); print(url, r.status_code, r.headers.get(\"Content-Type\"), len(r.text))\n except Exception as e: print(url, type(e).__name__, str(e))")
