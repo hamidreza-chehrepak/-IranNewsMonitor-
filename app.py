@@ -1,1 +1,81 @@
-﻿import json; from flask import Flask,render_template; from datetime import date,timedelta; import jdatetime; app=Flask(__name__); opportunities=json.loads(open("data/opportunities.json",encoding="utf-8-sig").read()); weekdays=["دوشنبه","سه‌شنبه","چهارشنبه","پنج‌شنبه","جمعه","شنبه","یکشنبه"]; months=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"]; today=date.today(); dates=[]; exec("for i in range(30):\n d=today+timedelta(days=i)\n j=jdatetime.date.fromgregorian(date=d)\n key=j.strftime(\"%Y-%m-%d\")\n items=[o for o in opportunities if o[\"start\"]<=key<=o[\"end\"]]\n dates.append({\"weekday\":weekdays[d.weekday()],\"date\":str(j.day)+\" \"+months[j.month-1]+\" \"+str(j.year),\"count\":len(items),\"items\":items})"); app.add_url_rule("/", "home",lambda:render_template("index.html",dates=dates)); app.run(debug=True)
+﻿import json
+from pathlib import Path
+from datetime import date, timedelta
+
+import jdatetime
+from flask import Flask, render_template
+
+app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+
+with open(
+    BASE_DIR / "data" / "opportunities.json",
+    encoding="utf-8-sig"
+) as file:
+    opportunities = json.load(file)
+
+weekdays = [
+    "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه",
+    "جمعه", "شنبه", "یکشنبه"
+]
+
+months = [
+    "فروردین", "اردیبهشت", "خرداد", "تیر",
+    "مرداد", "شهریور", "مهر", "آبان",
+    "آذر", "دی", "بهمن", "اسفند"
+]
+
+
+def load_matched_news():
+    news_file = BASE_DIR / "data" / "matched_news.json"
+
+    if not news_file.exists():
+        return []
+
+    try:
+        with open(news_file, encoding="utf-8-sig") as file:
+            news = json.load(file)
+
+        return news if isinstance(news, list) else []
+
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+@app.route("/")
+def home():
+    news = load_matched_news()
+    return render_template("index.html", news=news)
+
+
+@app.route("/calendar")
+def calendar():
+    dates = []
+
+    for i in range(30):
+        current_date = date.today() + timedelta(days=i)
+        jalali_date = jdatetime.date.fromgregorian(date=current_date)
+        key = jalali_date.strftime("%Y-%m-%d")
+
+        items = [
+            opportunity
+            for opportunity in opportunities
+            if opportunity["start"] <= key <= opportunity["end"]
+        ]
+
+        dates.append({
+            "weekday": weekdays[current_date.weekday()],
+            "date": (
+                f"{jalali_date.day} "
+                f"{months[jalali_date.month - 1]} "
+                f"{jalali_date.year}"
+            ),
+            "count": len(items),
+            "items": items
+        })
+
+    return render_template("calendar.html", dates=dates)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

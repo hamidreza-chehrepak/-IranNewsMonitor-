@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .env
 instance/
+
+# فایل‌های موقت و نسخه‌های پشتیبان
+*.bak
+*.backup
+data/matched_news.json

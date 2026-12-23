@@ -1,2 +1,142 @@
-﻿<!DOCTYPE html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رصدگر فرصت‌های ایران</title><style>body{margin:0;background:#202124;color:#eee;font-family:Tahoma}.header{text-align:center;padding:25px;background:#292a2d;color:#65d9c5}.container{max-width:900px;margin:35px auto;padding:15px}.day{display:flex;justify-content:space-between;align-items:center;background:#292a2d;border:1px solid #444;border-radius:15px;padding:22px;margin:12px 0;cursor:pointer}.count{background:#145b52;color:#75ead7;padding:12px;border-radius:25px}.details{display:none;background:#303236;padding:20px;margin-top:-10px;margin-bottom:12px;border-radius:10px}.details p{padding:10px;border-bottom:1px solid #444}a{color:#65d9c5}</style><body><header class="header"><h2>رصدگر فرصت‌های ایران</h2>تقویم ثبت‌نام‌ها و فراخوان‌ها</header><main class="container"><h2 style="text-align:center">۳۰ روز آینده بر اساس تقویم شمسی</h2>{% for item in dates %}<div class="day" onclick="toggle({{loop.index}})"><strong>{{item.weekday}} {{item.date}}</strong><span class="count">{{item.count}} ثبت‌نام</span></div><div class="details" id="d{{loop.index}}">{% if item["items"] %}{% for opportunity in item["items"] %}<p><strong>{{opportunity.title}}</strong><br>دسته‌بندی: {{opportunity.category}}<br><a href="{{opportunity.url}}" target="_blank">ورود به سامانه ثبت‌نام</a></p>{% endfor %}{% else %}برای این روز ثبت‌نام فعالی ثبت نشده است.{% endif %}</div>{% endfor %}</main><script>function toggle(n){let e=document.getElementById("d"+n);e.style.display=e.style.display==="block"?"none":"block"}</script></body></html>
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سامانه هشدار ثبت‌نام‌ها</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#202124;color:#eee;font-family:Tahoma,sans-serif}
+header{background:#292a2d;text-align:center;padding:35px 15px;color:#65d9c5}
+header h1{margin:0 0 12px;font-size:27px}
+.container{max-width:850px;margin:35px auto;padding:15px}
+.card{background:#292a2d;border:1px solid #444;border-radius:16px;padding:24px;margin-bottom:22px}
+h2{font-size:20px}
+.description{color:#aaa;line-height:2}
+input{width:100%;padding:15px;border-radius:9px;border:1px solid #555;background:#202124;color:white;font-size:15px;margin:12px 0}
+button,.calendar-link,.news-link{border:0;border-radius:9px;padding:13px 20px;background:#168b7b;color:white;cursor:pointer;font-size:15px;text-decoration:none;display:inline-block}
+button:hover,.calendar-link:hover,.news-link:hover{background:#20aa96}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px;border-bottom:1px solid #444}
+.delete{background:#9c3939;padding:9px 13px}
+.empty{color:#999;text-align:center;padding:25px}
+.news-item{padding:16px 0;border-bottom:1px solid #444;line-height:2}
+.news-item:last-child{border-bottom:0}
+.news-source{color:#65d9c5;font-size:13px}
+.news-link{padding:8px 13px;margin-top:8px}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>سامانه هوشمند هشدار ثبت‌نام‌ها</h1>
+<p>هیچ فرصت ثبت‌نامی را از دست نده!</p>
+</header>
 
+<main class="container">
+
+<section class="card">
+<h2>ثبت‌نام‌هایی که من منتظرشان هستم</h2>
+<p class="description">هر ثبت‌نامی را که منتظر شروع آن هستی وارد کن تا در فهرست شخصی خودت داشته باشی.</p>
+<input id="newItem" placeholder="مثلاً ثبت‌نام کنکور سراسری ۱۴۰۶">
+<button onclick="addItem()">افزودن به فهرست من</button>
+</section>
+
+<section class="card">
+<h2>فهرست انتظار من</h2>
+<div id="items"></div>
+</section>
+
+<section class="card">
+<h2>خبرهای شناسایی‌شده</h2>
+<p class="description">خبرهای مرتبطی که موتور خبرخوان از منابع خبری پیدا کرده است.</p>
+
+{% if news %}
+    {% for item in news %}
+    <div class="news-item">
+        <strong>{{ item.title }}</strong>
+        <p class="news-source">
+            منبع: {{ item.source }}
+        </p>
+        <p>
+            موضوع: {{ item.topics | join('، ') }}
+        </p>
+        <a class="news-link" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
+            مشاهده خبر اصلی
+        </a>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty">هنوز خبر مرتبطی پیدا نشده است.</div>
+{% endif %}
+</section>
+
+<section class="card" style="text-align:center">
+<h2>تقویم عمومی فرصت‌ها</h2>
+<p class="description">مشاهده سایر ثبت‌نام‌ها و فراخوان‌های موجود در تقویم عمومی</p>
+<a class="calendar-link" href="/calendar">ورود به تقویم عمومی</a>
+</section>
+
+</main>
+
+<footer>سامانه هوشمند رصد فرصت‌های ایران</footer>
+
+<script>
+function getItems(){
+    return JSON.parse(localStorage.getItem("myRegistrations")||"[]");
+}
+
+function saveItems(items){
+    localStorage.setItem("myRegistrations",JSON.stringify(items));
+}
+
+function addItem(){
+    const input=document.getElementById("newItem");
+    const name=input.value.trim();
+
+    if(!name)return;
+
+    const items=getItems();
+    items.push({id:Date.now(),name:name});
+
+    saveItems(items);
+    input.value="";
+    showItems();
+}
+
+function removeItem(id){
+    saveItems(getItems().filter(item=>item.id!==id));
+    showItems();
+}
+
+function showItems(){
+    const container=document.getElementById("items");
+    const items=getItems();
+
+    container.innerHTML="";
+
+    if(items.length===0){
+        container.innerHTML='<div class="empty">هنوز ثبت‌نامی به فهرستت اضافه نکرده‌ای.</div>';
+        return;
+    }
+
+    items.forEach(item=>{
+        const row=document.createElement("div");
+        row.className="item";
+
+        const title=document.createElement("strong");
+        title.textContent=item.name;
+
+        const button=document.createElement("button");
+        button.className="delete";
+        button.textContent="حذف";
+        button.onclick=()=>removeItem(item.id);
+
+        row.append(title,button);
+        container.appendChild(row);
+    });
+}
+
+showItems();
+</script>
+</body>
+</html>
